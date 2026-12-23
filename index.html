@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>liquid-glass-zen — оптическое преломление для HTML</title>
+  <script src="./liquid-glass-zen.js" defer></script>
+  <style>
+    :root {
+      --bg: #f4f4f1;
+      --text: #141413;
+      --muted: #62625e;
+      --accent: #0055ff;
+      --grid-line: rgba(20, 20, 19, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    header {
+      max-width: 62ch;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .lead {
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 50px;
+      padding: 0 32px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 85, 255, 0.22);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(1.095);
+      box-shadow: 0 14px 28px rgba(0, 85, 255, 0.16);
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 64px;
+    }
+
+    @media (max-width: 860px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .optical-stage {
+      position: relative;
+      height: 440px;
+      border-radius: 28px;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+      touch-action: none;
+    }
+
+    .stage-bg-text {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: #141413;
+      pointer-events: none;
+    }
+
+    .stage-bg-sub {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 44ch;
+      pointer-events: none;
+    }
+
+    #demo-lens {
+      position: absolute;
+      top: 110px;
+      left: 60px;
+      width: 240px;
+      height: 180px;
+      cursor: grab;
+      z-index: 10;
+    }
+
+    #demo-lens:active {
+      cursor: grabbing;
+    }
+
+    .lens-inner {
+      padding: 20px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .lens-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+    }
+
+    .control-val {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .install-section {
+      max-width: 65ch;
+    }
+
+    h2 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    pre {
+      background: #141413;
+      color: #f4f4f1;
+      padding: 20px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Оптическое жидкое стекло для веб-интерфейсов</h1>
+      <p class="lead">
+        Веб-компонент liquid-glass-zen преломляет фон по краям с помощью карты нормалей выпуклой линзы. Потяните стекло по сетке ниже, чтобы проверить искажение линий.
+      </p>
+      <a href="#install" class="btn-primary">Подключить скрипт</a>
+    </header>
+
+    <section class="workbench">
+      <div class="optical-stage" id="stage">
+        <div class="stage-bg-text">
+          REFRACTION<br>OPTICS 1.0<br>EDGE BEZEL
+        </div>
+        <div class="stage-bg-sub">
+          Сетка с шагом 32 пикселя и контрастный шрифт показывают реальный сдвиг пикселей на фаске без мыльного размытия.
+        </div>
+
+        <liquid-glass-zen id="demo-lens" refraction="48" bezel="32" blur="2" radius="36">
+          <div class="lens-inner">
+            <span class="lens-label">Потяните линзу</span>
+          </div>
+        </liquid-glass-zen>
+      </div>
+
+      <div class="controls">
+        <div class="control-item">
+          <div class="control-head">
+            <label for="refraction">Преломление</label>
+            <span class="control-val" id="val-refraction">48</span>
+          </div>
+          <input type="range" id="refraction" min="0" max="100" value="48" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <label for="bezel">Ширина фаски</label>
+            <span class="control-val" id="val-bezel">32 px</span>
+          </div>
+          <input type="range" id="bezel" min="4" max="70" value="32" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <label for="blur">Размытие фона</label>
+            <span class="control-val" id="val-blur">2 px</span>
+          </div>
+          <input type="range" id="blur" min="0" max="20" value="2" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <label for="radius">Скругление углов</label>
+            <span class="control-val" id="val-radius">36 px</span>
+          </div>
+          <input type="range" id="radius" min="0" max="90" value="36" />
+        </div>
+      </div>
+    </section>
+
+    <section class="install-section" id="install">
+      <h2>Подключение в проект</h2>
+      <p>Подключите скрипт через CDN и оберните любой блок в тег компонента. Работает в браузерах на базе Chromium.</p>
+      <pre><code>&lt;script src="https://jsdelivr.net" defer&gt;&lt;/script&gt;
+
+&lt;liquid-glass-zen refraction="48" bezel="32" blur="2" radius="36"&gt;
+  &lt;div style="padding: 24px;"&gt;Контент внутри стекла&lt;/div&gt;
+&lt;/liquid-glass-zen&gt;</code></pre>
+    </section>
+  </div>
+
+  <script>
+    const lens = document.getElementById('demo-lens');
+    const stage = document.getElementById('stage');
+
+    const bindSlider = (id, attr, suffix = '') => {
+      const input = document.getElementById(id);
+      const label = document.getElementById('val-' + id);
+      input.addEventListener('input', () => {
+        lens.setAttribute(attr, input.value);
+        label.textContent = input.value + suffix;
+      });
+    };
+
+    bindSlider('refraction', 'refraction');
+    bindSlider('bezel', 'bezel', ' px');
+    bindSlider('blur', 'blur', ' px');
+    bindSlider('radius', 'radius', ' px');
+
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 60;
+    let origTop = 110;
+
+    lens.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = lens.offsetLeft;
+      origTop = lens.offsetTop;
+      lens.setPointerCapture(e.pointerId);
+    });
+
+    lens.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const maxLeft = stage.clientWidth - lens.offsetWidth;
+      const maxTop = stage.clientHeight - lens.offsetHeight;
+      const nextLeft = Math.min(Math.max(0, origLeft + (e.clientX - startX)), maxLeft);
+      const nextTop = Math.min(Math.max(0, origTop + (e.clientY - startY)), maxTop);
+      lens.style.left = nextLeft + 'px';
+      lens.style.top = nextTop + 'px';
+    });
+
+    lens.addEventListener('pointerup', (e) => {
+      isDragging = false;
+      lens.releasePointerCapture(e.pointerId);
+    });
+  </script>
+</body>
+</html>
